@@ -1,0 +1,24 @@
+<!-- Factory-owned file: agents must not edit it. Dependencies are added by the factory
+     (its scripts/AddDependency tool) at exact versions; shared settings live in
+     Directory.Build.props. -->
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AssemblyName>Trysac.AspnetEndpointAuthReport</AssemblyName>
+    <RootNamespace>Trysac.AspnetEndpointAuthReport</RootNamespace>
+    <PackageId>Trysac.AspnetEndpointAuthReport</PackageId>
+    <Version>0.1.0</Version>
+    <Description>Lists every ASP.NET Core endpoint with its authorization policy and reports the ones left open by mistake, as text, JSON or a test</Description>
+    <Authors>Miguel Gomez</Authors>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/Trysac/u709-aspnet-endpoint-auth-report</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/Trysac/u709-aspnet-endpoint-auth-report</RepositoryUrl>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <IsPackable>true</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="../README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+
+</Project>
