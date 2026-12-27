@@ -2,26 +2,27 @@
 
 ## Threat model
 
-`Trysac.AspnetEndpointAuthReport` is a pure library without I/O. The main risks are:
+`Trysac.AspnetEndpointAuthReport` is a metadata-reading library with no file, network or shell I/O. It takes an `IServiceProvider`, enumerates `EndpointDataSource` endpoints registered in the running application, and reads authorization metadata. It does not invoke endpoint handlers, authenticate callers or enforce policies.
 
-- **Supply chain**: a compromised NuGet package, SDK or CI action. Mitigation: base class library
-  only, every package pinned to an exact version with a committed `packages.lock.json` restored in
-  locked mode, `dotnet list package --vulnerable` (the NuGet advisory database) and OSV-Scanner over
-  the lock files in the gates, Dependabot weekly updates, actions pinned by commit SHA, minimal
-  workflow permissions, the SDK pinned in `global.json`.
-- **Leaked secrets**: tokens committed by mistake. Mitigation: `gitleaks` runs in the local gates
-  and in CI; `.env` files are git-ignored.
-- **Insecure code**: command injection, unsafe deserialization, disabled TLS validation.
-  Mitigation: the .NET analyzers (`latest-recommended`, including the security rules) and nullable
-  warnings as errors, and the factory's Semgrep rules (`.semgrep/factory-rules.yml`, `nosemgrep`
-  ignored); fix the code instead of silencing it.
-- **Untrusted input**: callers may pass hostile strings. Mitigation: validate input and throw
-  explicit, documented exceptions; never deserialize untrusted bytes with `BinaryFormatter`;
-  never start a shell with untrusted data.
+Defended:
+
+- **Null input**: `EndpointAuthReport.From` validates the service provider and throws `ArgumentNullException` for null.
+- **No handler execution**: the report reads `RouteEndpoint` metadata and never calls an endpoint delegate; the test `the report never calls an endpoint` asserts this.
+- **No I/O, no secrets**: the library does not read files, open sockets, start processes or store credentials.
+- **No unsafe deserialization**: the library does not use `BinaryFormatter` or deserialize untrusted bytes.
+- **Reproducible dependency resolution**: NuGet dependencies are pinned in `packages.lock.json` and restored with `dotnet restore Library.sln --locked-mode`; the SDK version is pinned in `global.json`.
+
+Not defended:
+
+- **Runtime authorization**: the library reports metadata; it does not decide whether a request is authorized.
+- **Policy correctness**: it checks whether a policy name is registered, but does not test policies with real users or claims.
+- **Source or configuration drift**: it observes the endpoint table of the `IServiceProvider` passed to `From`; it does not scan source code, attributes or configuration files.
+- **gRPC and non-route endpoints**: only `RouteEndpoint` metadata from the endpoint data sources is reported.
+- **Host and dependency vulnerabilities**: the library is not a security boundary and does not replace patching, host hardening or runtime authorization.
+- **Admin UI**: there is no admin page.
 
 ## Publishing
 
-Releases are git tags; publishing to nuget.org needs an account and an API key, which are never
-stored in the repository.
+No package is published yet. Publishing to nuget.org would require an account and an API key, which are never stored in the repository. Releases are git tags.
 
-To report a vulnerability, see [SECURITY.md](../SECURITY.md).
+To report a vulnerability, use the repository issue tracker at https://github.com/Trysac/u709-aspnet-endpoint-auth-report.

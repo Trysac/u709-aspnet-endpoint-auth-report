@@ -3,34 +3,20 @@
 ## Running
 
 ```sh
-dotnet test Library.sln                # xUnit and FsCheck tests
-dotnet run --project scripts/Check --  # every gate, as CI and the factory run it
+dotnet restore Library.sln --locked-mode
+dotnet test Library.sln
+dotnet run --project scripts/Check --
 ```
 
 ## Policy
 
-- Line coverage of the library (measured by coverlet) must stay at or above 80 %; the gate fails
-  below it. Files that a source generator writes (`*.g.cs`, `*.generated.cs`) do not count.
-- Tests exercise the public API. They assert every observable effect: returned values, thrown
-  exceptions (`Assert.Throws`) and their messages.
-- Property tests (FsCheck `[Property]`) state invariants such as idempotence or round trips.
-- Each bug fix starts with a failing test that reproduces it.
-- Tests are deterministic: no network, no wall clock, no dependence on test order.
+Tests exercise the public API and assert observable results: endpoint rows, `Access`, findings, JSON/Markdown output and thrown `EndpointAuthException` failures. Tests are deterministic and use no network or remote service. They run a real endpoint pipeline with `Microsoft.AspNetCore.TestHost`.
 
 ## Tiers
 
-- Local tier (every gate run, coverage measured here): unit and property tests, plus conformance
-  on small fixtures kept in the repository.
-- CI tier: conformance that needs an external tool or a download. Mark the test class or method
-  with `[Trait("Category", "conformance")]`; the tests gate filters the trait out
-  (`Category!=conformance`) unless `scripts/Check` runs with `FABRICA_CI=1`, while the lint gate
-  always compiles it. The CI `conformance` job sets `FABRICA_CI=1` and runs the full suite. Tools
-  are installed by the optional `ci/conformance-setup.sh` (bash, CI only; verify every download
-  against a pinned SHA-256), and tests return early with a clear message when their tool is
-  missing.
+The repository has one test suite in `tests/EndpointAuthReportTests.cs`; `dotnet test Library.sln` runs it. The tests use the real ASP.NET Core routing and authorization metadata pipeline through `TestHost`, with no external tools or downloads.
 
 ## Layout
 
-Tests live in `tests/` in the namespace `Trysac.AspnetEndpointAuthReport.Tests`, one `*Tests.cs` class per
-area. Fixtures and golden files go in `tests/fixtures/` and are copied next to the test assembly
-(read them from `AppContext.BaseDirectory`).
+- `tests/EndpointAuthReportTests.cs` — xUnit tests in namespace `Trysac.AspnetEndpointAuthReport.Tests`. It covers endpoint enumeration and ordering, `AccessLevel` classification, findings `EAR001`–`EAR004`, minimal API groups and controllers, `AssertNoGaps`, JSON/Markdown row equivalence (`JSON and Markdown have the same rows`), pipe escaping in Markdown routes, and that the report never calls an endpoint handler (`the report never calls an endpoint`).
+- `tests/Library.Tests.csproj` — test project referencing the library, xUnit and `Microsoft.AspNetCore.TestHost`.
