@@ -9,4 +9,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Added EndpointAuthReport with endpoint enumeration, access classification, findings, JSON/Markdown serialization, and AssertNoGaps.
 - Initial project structure from the factory utility template.

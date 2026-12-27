@@ -1,16 +1,12 @@
 # aspnet-endpoint-auth-report
 
-> Lists every ASP.NET Core endpoint with its authorization policy and reports the ones left open by mistake, as text, JSON or a test NuGet package `Trysac.AspnetEndpointAuthReport`, namespace `Trysac.AspnetEndpointAuthReport`, MIT
-> licensed, .NET >= 10, base class library only.
+> Lists every ASP.NET Core endpoint with its authorization policy and reports the ones left open by mistake, as text, JSON or a test. Project `Trysac.AspnetEndpointAuthReport`, namespace `Trysac.AspnetEndpointAuthReport`, MIT licensed, .NET 10, references `Microsoft.AspNetCore.OpenApi` (no `FrameworkReference`).
 
 ## Docs
 
-- [README](README.md): problem, install, usage example
-- [AGENTS](AGENTS.md): commands, folder map, conventions, limits
-- [Architecture](docs/ARCHITECTURE.md): shape of the library and its public API
-- [Testing](docs/TESTING.md): how to run and extend the tests
-
-## Optional
-
+- [README](README.md): problem, install, usage example, public API
+- [Project](docs/PROJECT.md): objective, scope, out of scope
+- [Architecture](docs/ARCHITECTURE.md): endpoint enumeration, classification, findings
+- [Security](docs/SECURITY.md): threat model and limits
+- [Testing](docs/TESTING.md): how to run the tests
 - [Stack](docs/STACK.md): tools used and discarded
-- [Changelog](CHANGELOG.md): release history
